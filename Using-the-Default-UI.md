@@ -1,54 +1,72 @@
-A tour of the interface GitGud ships with. It works like GitHub Desktop,
-against any Git server — and every part of it can be changed or replaced
-(see [Modding](Modding)).
+A tour of the interface GitGud starts with (called *GitGud* in the interface
+picker). It works against any Git server, and every part of it can be
+changed or replaced (see [Modding](Modding)). GitGud also ships the Depot
+interface, built around changelists ([Using the Depot UI](Using-the-Depot-UI)). New to GitGud? Start with
+[Getting Started](Getting-Started).
+
+Numbered steps match the numbered markers in the screenshot next to them.
 
 ## The window
 
-- **Title bar** — File, Edit, View, Repository, Branch, and Help menus.
-- **Toolbar** — *Current repository* (switch or add), *Current branch*
-  (switch, create, merge, rebase), and the sync button, which fetches — or
-  pulls when you're behind, pushes when you're ahead, and publishes a new
-  branch. On the right: **Undo** / **Redo**, **Graph**, **Console**, and
-  **Commands** (the command palette).
-- **Repository tabs** — appear under the toolbar once two or more
-  repositories are open.
-- **Branch tree** — the column on the far left: branches, remotes, tags,
-  stashes, submodules, and worktrees (View ▸ Branch tree, Ctrl+Shift+L).
-- **Sidebar** — the *Changes* and *History* tabs.
-- **Content pane** — the diff of whatever is selected.
-- **Banner** — appears during a merge, rebase, cherry-pick or revert, or on a
-  detached HEAD, with buttons to continue, open the merge tool, or abort.
-- **Console** — docked along the bottom when open (Ctrl+J).
+![The default UI's main window with its parts numbered](https://raw.githubusercontent.com/wiki/Forasp/GitGudDesktop/images/default-window.png)
+
+1. **Menus**: File, Edit, View, Repository, Branch, and Help.
+2. **Current repository**: switch repositories or add one.
+3. **Current branch**: switch, create, merge, and rebase branches.
+4. **Sync button**: fetches, or pulls when you're behind, pushes when
+   you're ahead, and publishes a new branch.
+5. **Undo** / **Redo**.
+6. **Graph**, **Console**, and **Commands** (the command palette).
+7. **Branch tree**: branches, remotes, tags, stashes, submodules, and
+   worktrees (View ▸ Branch tree, Ctrl+Shift+L).
+8. **Sidebar**: the *Changes* and *History* tabs.
+9. **Content pane**: the diff of whatever is selected.
+10. **Status bar**: what just happened, the current branch, how far it is
+    ahead of or behind its upstream, and the number of changes.
+
+A few parts appear only when needed:
+
+- **Repository tabs**, under the toolbar, once two or more repositories are
+  open.
+- **The banner**, under the toolbar, during a merge, rebase, cherry-pick or
+  revert, or on a detached HEAD, with buttons to continue, open the merge
+  tool, or abort (see *Conflicts*).
+- **The console**, docked along the bottom when open (Ctrl+J).
 
 ## Repositories
 
-*Current repository ▾* lists every repository you've opened (filter by
-typing). **Add** clones, creates (optionally with a README and a starter
-`.gitignore`), or adds an existing folder — or just drop a folder onto the
-window. Right-click a repository to reveal it, open a terminal, open it in
-your editor, or remove it from the list (the folder isn't touched).
+*Current repository ▾* (**2** in *The window*) lists every repository you've opened (filter
+by typing). **Add** clones, creates (optionally with a README and a starter
+`.gitignore`), or adds an existing folder. You can also drop a folder onto
+the window. Right-click a repository to reveal it, open a terminal, open it
+in your editor, or remove it from the list (the folder isn't touched).
 *Repository settings…* edits the `origin` URL, a per-repository name/email,
 and `.gitignore`.
 
 ## The command palette
 
-**Ctrl+K** (or F1, or the *Commands* button) opens one search box over
-everything: every menu command, "Check out …" for each branch, "Open …" for
-each repository in your list, and "Show …" for each changed file. Type a few
-letters in order (`cgr` finds *Commit graph*), move with ↑/↓, press Enter.
+![The command palette filtered to "gra"](https://raw.githubusercontent.com/wiki/Forasp/GitGudDesktop/images/default-palette.png)
+
+1. **Ctrl+K** (or F1, or the **Commands** button) opens one search box over
+   everything: every menu command, "Check out …" for each branch, "Open …"
+   for each repository in your list, and "Show …" for each changed file.
+2. Type a few letters in order (`cgr` finds *Commit graph*).
+3. Move with ↑/↓ and press Enter to run the highlighted command.
+
 With an empty box, the commands you used last come first.
 
 ## Undo and redo
 
-**Ctrl+Z** undoes the last thing you did to your branches — a commit, amend,
+**Ctrl+Z** undoes the last thing you did to your branches: a commit, amend,
 checkout, merge, rebase (including an interactive one), reset, revert,
-cherry-pick, or creating, renaming, or deleting a branch — and **Ctrl+Shift+Z**
-(or Ctrl+Y) redoes it. The toolbar buttons say what they'd undo. Undoing a
-commit keeps its changes staged and puts its message back in the box.
+cherry-pick, or creating, renaming, or deleting a branch. **Ctrl+Shift+Z**
+(or Ctrl+Y) redoes it. The toolbar buttons (**5** in *The window*) say
+what they'd undo. Undoing a commit keeps its changes staged and puts its
+message back in the box.
 
 Undo only works right after an action: if the branches moved since (say, you
 committed from the command line), it says so and does nothing. It never
-overwrites uncommitted changes — if they're in the way, it refuses. Plain
+overwrites uncommitted changes; if they're in the way, it refuses. Plain
 Ctrl+Z inside a text box still edits the text.
 
 ## Repository tabs
@@ -61,23 +79,29 @@ back next time.
 
 ## Making a commit
 
-1. The Changes tab lists every changed file with its status (A added, M
-   modified, D deleted, R renamed, U conflicted). Type in the filter box to
-   narrow it down.
+![The Changes tab with one file included and a summary typed](https://raw.githubusercontent.com/wiki/Forasp/GitGudDesktop/images/default-commit.png)
+
+1. The **Changes** tab lists every changed file with its status (A added, M
+   modified, D deleted, R renamed, U conflicted). Type in the filter box
+   above it to narrow it down. Click a file to see its diff.
 2. **The checkbox decides what's included.** Click a file's box (or the
-   column it sits in) to include the whole file; "N changed files" toggles
-   everything.
-3. **Include parts of a file** in the diff: click a changed row to include or
-   exclude it (in split view a row with a removed and an added line toggles
-   both; unified view toggles single lines). Each block of changed lines has
+   column it sits in) to include the whole file; "N changed files" above
+   the list toggles everything. A dash in a file's box means it's partly
+   included.
+3. **Include parts of a file** in the diff: each block of changed lines has
    a small box (in the split view's middle column, or at the start of the
-   block in unified view) that includes or excludes that block; the big box
-   on a hunk's `@@` header does the whole hunk. Included lines get a solid coloured line number. A dash in a file's
-   box means it's partly included.
-4. Write a summary (the counter warns past 50 characters) and an optional
-   description. **+ Co-author** adds a `Co-authored-by:` trailer.
-5. **Commit** (Ctrl+Enter). Tick *Amend last commit* to fold the changes into
-   the previous commit instead — the message box fills with the old message.
+   block in unified view) that includes or excludes that block; the box on
+   a hunk's `@@` header does the whole hunk. You can also click a changed
+   row to include or exclude just that row (in split view a row with a
+   removed and an added line toggles both; unified view toggles single
+   lines). Included lines get a solid coloured line number.
+4. Write a **summary** (the counter warns past 50 characters) and an
+   optional **description**. **+ Co-author** adds a `Co-authored-by:`
+   trailer.
+5. Click **Commit to *branch*** (Ctrl+Enter).
+6. Or tick **Amend last commit** first to fold the changes into the previous
+   commit instead; the message box fills with the old message.
+7. **View ▾** switches between split and unified diffs (see *Diffs*).
 
 Right after committing, **Undo** puts the commit back as staged changes with
 its message in the box.
@@ -89,7 +113,7 @@ Double-click opens it in your editor. *Discard all changes* is in the Edit
 menu.
 
 If you sign commits (*File ▸ Commit signing…*), every commit GitGud makes is
-signed — with gpg, or with an SSH key.
+signed, with gpg or with an SSH key.
 
 ## Diffs
 
@@ -99,21 +123,27 @@ signed — with gpg, or with an SSH key.
   the rest of the line (View ▸ Highlight changed words turns it off).
 - Files stored with **Git LFS** show "Git LFS file" with the old and new
   sizes instead of the pointer text.
-- **Images** (png, jpg, gif, bmp, tga, psd, …) show as pictures: **2-up**
-  (before and after), **Difference** (changed pixels in neon pink over a
-  dimmed copy), or **Onion skin** (both blended), with sizes and the share
-  of pixels changed.
+- **Images** (png, jpg, gif, bmp, tga, psd, …) show as pictures, with sizes
+  and the share of pixels changed. The buttons (**1** below) pick **2-up** (before
+  and after), **Difference** (changed pixels in neon pink over a dimmed
+  copy), or **Onion skin** (both blended).
 - Very large diffs wait behind a *Show the diff* button.
+
+![An image diff in 2-up mode](https://raw.githubusercontent.com/wiki/Forasp/GitGudDesktop/images/default-image-diff.png)
 
 ## History
 
-The History tab lists commits with their branch and tag labels. Select one
-to see its message, author, and files; pick a file to see its diff. Filter by
-message, author, or SHA; *Load more commits* pages back further.
+![The History tab with a commit selected](https://raw.githubusercontent.com/wiki/Forasp/GitGudDesktop/images/default-history.png)
 
-**Compare with a branch…** shows the commits the other branch has that you
-don't (*behind*) or the reverse (*ahead*), and offers *Merge into current
-branch*.
+1. **Filter** by message, author, or SHA.
+2. **Compare with a branch…** shows the commits the other branch has that
+   you don't (*behind*) or the reverse (*ahead*), and offers *Merge into
+   current branch*.
+3. **Commits**, newest first, with their branch and tag labels. *Load more
+   commits* at the bottom pages back further.
+4. The selected commit's **message**, author, date, and SHA.
+5. The **files** it changed.
+6. The **diff** of the selected file.
 
 Right-click a commit to **revert** it, **cherry-pick** it onto your branch,
 **create a branch** or **tag** from it (delete tags there too), **reset** your
@@ -124,46 +154,60 @@ that commit.
 
 ## The commit graph
 
-**View ▸ Commit graph** (Ctrl+3, or the *Graph* button) shows every branch's
-history at once as coloured lanes, with branch and tag labels in their
-lane's colour; your checked-out branch has a ✓ and HEAD's dot a ring.
-Remote branches and tags can be hidden with the two checkboxes. The
-selected commit's details and diff show underneath, just like in History,
-and the right-click menu is the same. If you have uncommitted changes, the
-top row is **// WIP** with +added ~modified −deleted counts; click it to go
-to Changes. Type in the find box to dim the commits that don't match (Enter
-jumps to the next match); ↑/↓ move through commits. Double-click a commit with
-a branch label to check that branch out. *Close graph* (or Ctrl+3 again)
-returns to Changes / History.
+**View ▸ Commit graph** (Ctrl+3, or the **Graph** button) shows every
+branch's history at once.
+
+![The commit graph](https://raw.githubusercontent.com/wiki/Forasp/GitGudDesktop/images/default-graph.png)
+
+1. **Find**: type to dim the commits that don't match; Enter jumps to the
+   next match.
+2. **Remote branches** and **Tags** checkboxes show or hide those labels.
+3. **Close graph** (or Ctrl+3 again) returns to Changes / History.
+4. **// WIP**: when you have uncommitted changes, the top row counts them
+   (+added ~modified −deleted); click it to go to Changes.
+5. Branch and tag **labels** in their lane's colour; your checked-out branch
+   has a ✓.
+6. **Lanes**: one colour per line of history, with merges joining them.
+   HEAD's dot has a ring.
+7. The selected commit's **details and diff**, just like in History.
+8. The **branch tree**: click a branch or tag to find its commit in the
+   graph.
+
+↑/↓ move through commits; the right-click menu is the same as in History.
+Double-click a commit with a branch label to check that branch out.
 
 ## File history and blame
 
 Right-click a file (in Changes or in a commit) and choose **Show file
 history**: every commit that changed it on the left, and what that commit did
 to it on the right. **Blame** shows the file with who last changed each line,
-in which commit, and how long ago — newer changes are brighter; lines you
+in which commit, and how long ago; newer changes are brighter, and lines you
 haven't committed say so. Click a line to see its commit in the status bar,
 double-click to open it in the graph; right-click for *Blame as of this
 commit* / *before this commit*. Escape closes the view.
 
 ## Branches
 
-*Current branch ▾* lists the default branch, your most recent branches, the
-rest, and remote-only branches. Click one to switch; if uncommitted changes
-would be overwritten, GitGud offers to stash them first. **New branch**
-branches from the current one (your changes come along).
+![The branch list open under Current branch](https://raw.githubusercontent.com/wiki/Forasp/GitGudDesktop/images/default-branches.png)
 
-*Merge into current…* and *Rebase current…* switch the list into a pick-a-
-branch mode. Right-click any branch to merge, squash-and-merge, rebase onto
-it, compare, rename, delete (optionally on the remote too), show it in the
-graph, or copy its name. The Branch menu also has *Update from default
-branch*.
+1. **Current branch ▾** (Ctrl+B) opens the list.
+2. **Filter** by typing.
+3. **New branch** branches from the current one (your changes come along).
+4. The **default branch**, your most **recent branches**, the rest, and
+   remote-only branches. Click one to switch; if uncommitted changes would
+   be overwritten, GitGud offers to stash them first.
+5. **Merge into current…** and **Rebase current…** switch the list into a
+   pick-a-branch mode.
+
+Right-click any branch to merge, squash-and-merge, rebase onto it, compare,
+rename, delete (optionally on the remote too), show it in the graph, or copy
+its name. The Branch menu also has *Update from default branch*.
 
 ### The branch tree
 
 The left column lists local branches (✓ the current one, ↑↓ against its
-upstream), remote branches grouped by remote, tags, stashes, and — when the
-repository has them — submodules and worktrees. Click a section title to
+upstream), remote branches grouped by remote, tags, stashes, and, when the
+repository has them, submodules and worktrees. Click a section title to
 fold it; type in the box to filter. Click a branch or tag to find its commit
 in the graph; double-click a branch to check it out. Right-click anything for
 its actions (tags: check out, branch from, delete, push; stashes: view,
@@ -180,7 +224,7 @@ check out the target first.
 Right-click a commit and choose **Interactive rebase from here…** (or
 *Branch ▸ Interactive rebase…*, Ctrl+Alt+I, for your last N commits). Every
 newer commit on your branch is listed, newest at the top. For each, choose
-**Pick** (keep), **Reword** (edit the message below — typing a new message
+**Pick** (keep), **Reword** (edit the message below; typing a new message
 does this for you), **Squash** (fold into the commit below it, joining the
 messages), **Fixup** (fold in, keeping only the message below), or **Drop**.
 Reorder by dragging rows, with the arrow buttons, or Alt+↑/↓. Nothing
@@ -198,24 +242,31 @@ records; *Update* clones or updates them.
 
 ## Conflicts
 
-When a merge, pull, rebase, revert, or cherry-pick conflicts, the banner
-shows how many files are conflicted and the files appear with a red **U**.
-Click one (or *Open merge tool* in the banner) to open the **merge tool**:
+When a merge, pull, rebase, revert, or cherry-pick conflicts, the conflicted
+files appear in Changes with a red **U**. Click one to open the **merge
+tool**.
 
-- top left, **mine** (your branch); top right, **theirs** (incoming); below,
-  the **result**. Everything both sides agree on is already merged.
-- For each conflict, **click the block you want** on either side — click both
-  to keep both (in the order you clicked), click again to drop one. The ↑ / ↓
-  buttons jump between conflicts; *All mine* / *All theirs* decide everything at once.
-- **Edit result** turns the bottom pane into an editor for anything the
-  sides don't cover.
-- **Save and mark resolved** writes the file and stages it.
+![The merge tool during a conflicted merge](https://raw.githubusercontent.com/wiki/Forasp/GitGudDesktop/images/default-merge-tool.png)
+
+1. **The banner** says what's in progress and how many files are left.
+2. **Open merge tool** opens the next conflicted file; **Abort merge** puts
+   everything back as it was.
+3. **Mine**: the file on your branch.
+4. **Theirs**: the incoming file.
+5. **Click the block you want** on either side for each conflict. Click both
+   to keep both (in the order you clicked), click again to drop one.
+6. **↑ / ↓** jump between conflicts; **All mine** / **All theirs** decide
+   everything at once.
+7. **Edit result** turns the result pane into an editor for anything the
+   sides don't cover.
+8. **Save and mark resolved** writes the file and stages it.
+9. **Result**: the merged file. Everything both sides agree on is already
+   merged; each open conflict shows as a marked line.
 
 Binary files and "changed on one side, deleted on the other" offer keeping
 one side instead. You can still right-click a file for *Resolve using mine* /
 *theirs*, or fix it in your editor and choose *Mark as resolved*. When all
-files are resolved, commit (or *Continue rebase*). *Abort* in the banner puts
-everything back.
+files are resolved, commit (or *Continue rebase*).
 
 ## Stashing
 
@@ -241,16 +292,10 @@ push tags to it, edit its name or URL, or remove it. *Repository ▸ Push to…*
 and *Pull from…* pick a remote for one operation. Right-click a remote branch
 and choose *Track from …* to make the current branch follow it; right-click
 a local branch to stop tracking. Renaming a remote or changing its URL keeps
-its branches and everything that tracks it. When a server wants credentials you haven't saved, GitGud asks for a
-username and password (use an access token for hosted services) and stores
-them in the Windows Credential Manager.
+its branches and everything that tracks it.
 
-**SSH remotes** (`git@host:owner/repo.git`) use your SSH agent, then your
-keys in `~/.ssh`. *File ▸ SSH keys…* lists them, copies a public key to paste
-into your Git host, and generates a new one. The first time you connect to a
-server GitGud shows its host key fingerprint and asks whether to trust it;
-if a known server's key ever *changes*, it refuses and warns you. A key's
-passphrase is asked for once and kept in the Credential Manager.
+Signing in to a server works the same in both interfaces; see
+[Getting Started ▸ Signing in to a server](Getting-Started#5-signing-in-to-a-server).
 
 **Git LFS**: with git-lfs installed (it comes with Git for Windows), files
 your `.gitattributes` sends to LFS are stored as pointers when you commit and
@@ -271,8 +316,11 @@ for interactive tools use *Repository ▸ Open in terminal*.
 *File ▸ Options…* (Ctrl+,): your commit name and email and the default
 branch name (global Git config), the commands for your editor and terminal
 (`%s` is replaced by the path), and whether to confirm discards and force
-pushes and to fetch in the background. *File ▸ SSH keys…* and *File ▸
-Commit signing…* set up SSH and signed commits.
+pushes, to fetch in the background, and to check for updates. *File ▸ SSH
+keys…* and *File ▸ Commit signing…* set up SSH and signed commits.
+
+*Help ▸ Check for Updates…* and *File ▸ Switch user interface…* are covered
+in [Getting Started](Getting-Started).
 
 ## Keyboard shortcuts
 
