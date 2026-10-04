@@ -33,6 +33,11 @@ A few parts appear only when needed:
   tool, or abort (see *Conflicts*).
 - **The console**, docked along the bottom when open (Ctrl+J).
 
+Drag the seams between the branch tree, the sidebar, and the content pane,
+the top edge of the console, or (in graph mode) the line under the graph to
+resize them; the cursor turns into a resize arrow over each. Sizes are
+remembered between runs.
+
 ## Repositories
 
 *Current repository ▾* (**2** in *The window*) lists every repository you've opened (filter
@@ -42,6 +47,12 @@ the window. Right-click a repository to reveal it, open a terminal, open it
 in your editor, or remove it from the list (the folder isn't touched).
 *Repository settings…* edits the `origin` URL, a per-repository name/email,
 and `.gitignore`.
+
+**Perforce.** *Add ▸ Set up Perforce workspace…* and *Create new Perforce
+stream…* make a Perforce workspace, which then works like any repository
+here: staging opens files, committing submits, pulling gets latest, and
+branches are streams. Commands Perforce has no counterpart for are greyed
+out. See [Perforce Workspaces](Perforce) (in development).
 
 ## The command palette
 
@@ -319,8 +330,9 @@ branch name (global Git config), the commands for your editor and terminal
 pushes, to fetch in the background, and to check for updates. *File ▸ SSH
 keys…* and *File ▸ Commit signing…* set up SSH and signed commits.
 
-*Help ▸ Check for Updates…* and *File ▸ Switch user interface…* are covered
-in [Getting Started](Getting-Started).
+*Help ▸ Check for Updates…*, *File ▸ Switch user interface…*, and *File ▸
+Backend selection…* (Git or Perforce for new repositories) are covered in
+[Getting Started](Getting-Started).
 
 ## Keyboard shortcuts
 

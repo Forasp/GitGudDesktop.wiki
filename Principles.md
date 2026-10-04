@@ -43,7 +43,7 @@ next to no CPU.
 
 ## 6. The index is the truth
 
-What's included in the next commit is what's in Git's index — the checkboxes
+What's included in the next commit is what's in Git's index: the checkboxes
 and line toggles edit it directly. Close the app mid-way and the state is
 still there for any other Git tool.
 
@@ -62,9 +62,10 @@ quietly committing unsigned or oversized content.
 ## 8. Any Git server, no account
 
 GitGud speaks plain Git (HTTPS with credentials kept in the OS credential
-store, SSH with your agent or key files, or local paths). There's
-deliberately no GitHub sign-in. Where Git itself relies on other tools —
-gpg / ssh-keygen for signing, git-lfs for large files — GitGud uses the same
+store, SSH with your agent or key files, or local paths). There's no
+GitGud account or service; *Sign in with browser* for github.com only saves
+a token like any other credential. Where Git itself relies on other tools
+(gpg / ssh-keygen for signing, git-lfs for large files), GitGud uses the same
 tools and the same Git config, so the command line and GitGud agree.
 
 ## 9. Legible code

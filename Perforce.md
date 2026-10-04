@@ -1,4 +1,5 @@
-> **In development.** Perforce support is on the [`p4-backend`](https://github.com/Forasp/GitGudDesktop/tree/p4-backend) branch and not in a release yet. Build that branch to try it (see [Building](Building)).
+> **In development.** Perforce support is on `main` but not in a release
+> yet. Build `main` to try it (see [Building](Building)).
 
 GitGud works on Perforce (P4) servers as well as Git repositories. Both
 interfaces work the same way on either: the default UI stages, commits,
@@ -13,10 +14,26 @@ finds it on `PATH`, in `C:\Program Files\Perforce`, or wherever the
 
 ## Setting up
 
-- **First launch** asks whether new repositories should use Git or Perforce,
-  and for your server (`P4PORT`, e.g. `ssl:perforce.example.com:1666`) and
-  user. Change it later from *File ▸ Git or Perforce by default…* (default
-  UI) or *Connection ▸ Git or Perforce by Default…* (Depot).
+- **First launch** shows *Backend selection*, with a **Git** tab and a
+  **Perforce** tab and neither chosen. Pick one and a local folder; Continue
+  unlocks once what that tab needs is filled in, and the tab you used is
+  what new repositories use from then on.
+  - *Git*: a folder that's already a repository opens as it is. Otherwise
+    enter a URL to clone into it, or leave the URL empty to start a new
+    repository there.
+  - *Perforce*: your server (`P4PORT`, e.g. `ssl:perforce.example.com:1666`)
+    and user, then the folder. A folder that's already one of your
+    workspaces opens as it is (with or without a `.p4config`: GitGud asks
+    the server for the workspace whose root is that folder). Otherwise
+    enter a stream (`//project/main`) or classic depot folder to map there;
+    tick *Create the stream* to start a new stream. Perforce always needs a
+    server: there's no Perforce equivalent of starting a repository with
+    nothing but a folder.
+
+  Open it again later from *File ▸ Backend selection…* (default UI) or
+  *Connection ▸ Backend Selection…* (Depot); there the folder is optional,
+  so it can also just change the default. Screenshots:
+  [Getting Started](Getting-Started#choose-git-or-perforce).
 - **Set up a Perforce workspace** (the Perforce "clone"): the default UI's
   *Add ▸ Set up Perforce workspace…* (or *Clone repository…* when Perforce
   is the default), the Depot UI's *Connection ▸ New Perforce Workspace…*.
@@ -50,6 +67,21 @@ line work as they are. A refused password is removed and asked for again.
 Unicode servers are detected and used with `P4CHARSET=utf8`.
 
 ## How Git ideas map
+
+![The default UI on a Perforce workspace, numbered](https://raw.githubusercontent.com/wiki/Forasp/GitGudDesktop/images/p4-default-changes.png)
+
+The default UI on a Perforce workspace (stream `//starfield/main`):
+
+1. **Changes**: opened files are ticked (staged). `README.md` was edited
+   without being opened, so it isn't; ticking it opens it.
+2. **Branches** are streams: `high-scores` is a development stream of `main`.
+3. **The one remote** is the server.
+4. **Stashes** are your shelved changelists.
+5. **Fetch** checks the connection; when you're behind it pulls, which gets
+   latest.
+6. **Commit** submits the ticked files as one changelist.
+
+Each Git idea and its Perforce counterpart:
 
 | In GitGud | On a Perforce workspace |
 |---|---|
@@ -95,7 +127,18 @@ Switching branches needs no open files: submit, shelve, or revert them first.
 ## The Depot UI on Perforce
 
 On a Perforce workspace the Depot UI works with the server's changelists,
-like any Perforce client:
+like any Perforce client.
+
+![The Depot UI on a Perforce workspace, numbered](https://raw.githubusercontent.com/wiki/Forasp/GitGudDesktop/images/p4-depot-pending.png)
+
+1. **Default changelist**, from the server: `controls.md` is checked out.
+2. **A numbered changelist** with each file's action (`#edit`, `#add`).
+3. **Its shelved files**, kept on the server.
+4. **The depot tree**, with real depot paths.
+5. **Refresh**, **Get Latest** (`p4 sync`), and **Submit**.
+6. **Shelve** and **Integrate**.
+
+In detail:
 
 - **Pending** lists the server's default and numbered changelists for this
   workspace, each file with its real action (edit, add, delete, move/add,
@@ -142,7 +185,7 @@ Lua (gitgud.*)  ->  git::Repository  ->  libgit2            (a Git repository)
                                      ->  p4::P4Workspace  ->  p4 -G ...  (a Perforce workspace)
 ```
 
-- **`git::Repository`** ([`src/git/Repository.h`](https://github.com/Forasp/GitGudDesktop/blob/p4-backend/src/git/Repository.h)) stays the only type the rest
+- **`git::Repository`** ([`src/git/Repository.h`](https://github.com/Forasp/GitGudDesktop/blob/main/src/git/Repository.h)) stays the only type the rest
   of the app uses. `Repository::Open` checks the folder: a `.git` opens with
   libgit2; a `.p4config` naming `P4CLIENT` (and no `.git`) creates a
   `p4::P4Workspace`, and every public method then starts with
@@ -164,14 +207,14 @@ Lua (gitgud.*)  ->  git::Repository  ->  libgit2            (a Git repository)
   `P4WorkspaceBranches.cpp` (streams and folder branches, labels, merges,
   undo, cherry-pick, shelves as stash, workspaces as worktrees), and
   `P4WorkspaceChanges.cpp` (server changelists for the Depot UI). Paths
-  cross the API workspace-relative ([`src/a.cpp`](https://github.com/Forasp/GitGudDesktop/blob/p4-backend/src/a.cpp)); `LocalArg` turns them into
+  cross the API workspace-relative (`src/a.cpp`); `LocalArg` turns them into
   escaped local paths for `p4`, `RelativeFromDepot` maps depot paths back
   through the client view. Diffs and 3-way merges reuse the Git layer's
   buffer helpers (`DiffFileVersions`, `ConflictFromBuffers`, `MergeBuffers`
   in `LibGit2Internal.h`), so P4 diffs look exactly like Git ones.
-- **Lua**: [`src/lua/LuaP4Bindings.cpp`](https://github.com/Forasp/GitGudDesktop/blob/p4-backend/src/lua/LuaP4Bindings.cpp) adds `gitgud.backend()`,
-  `gitgud.supports()`, and the `gitgud.p4*` calls ([Lua API](https://github.com/Forasp/GitGudDesktop/blob/p4-backend/docs/LUA_API.md#backends-and-perforce)).
-  [`resources/scripts/core/p4setup.lua`](https://github.com/Forasp/GitGudDesktop/blob/p4-backend/resources/scripts/core/p4setup.lua) holds the shared setup and sign-in
+- **Lua**: [`src/lua/LuaP4Bindings.cpp`](https://github.com/Forasp/GitGudDesktop/blob/main/src/lua/LuaP4Bindings.cpp) adds `gitgud.backend()`,
+  `gitgud.supports()`, and the `gitgud.p4*` calls ([Lua API](Lua-API#backends-and-perforce)).
+  [`resources/scripts/core/p4setup.lua`](https://github.com/Forasp/GitGudDesktop/blob/main/resources/scripts/core/p4setup.lua) holds the shared setup and sign-in
   dialogs. The Depot UI's `depot/changelists.lua` and `depot/actions.lua`
   return a proxy that hands calls to `depot/p4changelists.lua` and
   `depot/p4actions.lua` on a Perforce workspace; the Git code in those
@@ -188,7 +231,7 @@ are more stable than its text messages.
 
 ### Testing
 
-- [`tests/test_p4.cpp`](https://github.com/Forasp/GitGudDesktop/blob/p4-backend/tests/test_p4.cpp) runs against a real, throwaway server. Set
+- [`tests/test_p4.cpp`](https://github.com/Forasp/GitGudDesktop/blob/main/tests/test_p4.cpp) runs against a real, throwaway server. Set
   `GITGUD_TEST_P4D` to `p4d.exe` and `GITGUD_P4` to `p4.exe` (both from
   Perforce's downloads; the free server needs no license for a few users).
   Each test starts p4d in `rsh` mode (p4 launches it per command; nothing
@@ -197,8 +240,8 @@ are more stable than its text messages.
 - `tests/ui/make-p4workspace.ps1 -Dir <scratch> -P4 <p4.exe> -P4D <p4d.exe>`
   makes a server and workspace for the UI harness; it prints the
   environment to launch with (a scratch `P4TICKETS`, so the Credential
-  Manager isn't involved). [`tests/ui/p4.lua`](https://github.com/Forasp/GitGudDesktop/blob/p4-backend/tests/ui/p4.lua) (default UI) and
-  [`tests/ui/depot-p4.lua`](https://github.com/Forasp/GitGudDesktop/blob/p4-backend/tests/ui/depot-p4.lua) (Depot UI) drive the real interface on it, the
+  Manager isn't involved). [`tests/ui/p4.lua`](https://github.com/Forasp/GitGudDesktop/blob/main/tests/ui/p4.lua) (default UI) and
+  [`tests/ui/depot-p4.lua`](https://github.com/Forasp/GitGudDesktop/blob/main/tests/ui/depot-p4.lua) (Depot UI) drive the real interface on it, the
   same way as the other scripts in `tests/ui/`.
 
 ### Known gaps and next steps

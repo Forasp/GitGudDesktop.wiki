@@ -50,7 +50,8 @@ A workspace is a repository folder. *File ▸ Open Workspace…* (Ctrl+O) opens
 a folder you already have, *File ▸ Clone Workspace…* (Ctrl+Shift+O) clones
 one, and *File ▸ New Workspace (Repository)…* creates one. The
 *Workspaces* tab lists every workspace you've opened; double-click one to
-switch to it.
+switch to it. *Connection ▸ New Perforce Workspace…* sets up a workspace on
+a Perforce server instead (see *On a Perforce workspace*).
 
 ## Pending changelists
 
@@ -219,6 +220,15 @@ changelist and your workspace.
 | Label | tag |
 | Branch spec / stream | branch |
 | Resolve | accept yours, theirs, or your edited merge of a conflicted file |
+
+## On a Perforce workspace
+
+Open a Perforce workspace (*Connection ▸ New Perforce Workspace…*, or any
+folder with a `.p4config`) and none of the mapping above applies: pending
+changelists, check out, submit, and shelves are the server's own, and every
+command is the `p4` command it names. See
+[Perforce Workspaces ▸ The Depot UI on Perforce](Perforce#the-depot-ui-on-perforce)
+(in development).
 
 ## Keyboard shortcuts
 

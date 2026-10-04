@@ -28,13 +28,13 @@ for VS** (its vcpkg sets `VCPKG_ROOT`; a plain shell can't configure) after
 `git submodule update --init`.
 
 CEGUI isn't in vcpkg; it's built from the `third_party/cegui` submodule,
-**twice** — Debug and Release — because MSVC can't mix debug and release
-runtimes across DLLs. First apply GitGud's patches (they fix CEGUI behaviour
-GitGud depends on; see each file's header):
+**twice** (Debug and Release) because MSVC can't mix debug and release
+runtimes across DLLs. First apply every patch in `third_party/patches/cegui`, in name
+order (they fix CEGUI behaviour GitGud depends on; see each file's header):
 
 ```powershell
-git -C third_party/cegui apply ../patches/cegui/0001-itemview-scroll-without-relayout.patch
-git -C third_party/cegui apply ../patches/cegui/0002-text-background-per-element.patch
+Get-ChildItem third_party\patches\cegui\*.patch | Sort-Object Name |
+    ForEach-Object { git -C third_party/cegui apply $_.FullName }
 ```
 
 Then configure, build, and install each configuration (repeat with
@@ -64,7 +64,7 @@ there's nothing to commit.
 
 | Preset | What | Use it for |
 |---|---|---|
-| `release` | Optimized app + tests (RelWithDebInfo) | day-to-day use — much faster |
+| `release` | Optimized app + tests (RelWithDebInfo) | day-to-day use, much faster |
 | `full` | Debug app + tests | stepping through C++ in a debugger |
 | `nogui` | Engine + tests, no UI | headless engine work |
 
@@ -79,18 +79,23 @@ Output lands in `build/<preset>/bin`. Every build mirrors `resources/` and
 ## Run
 
 ```powershell
-cd C:\path\to\some\repo
-D:\...\build\release\bin\gitgud.exe
+D:\...\build\release\bin\gitgud.exe                        # reopens the last repository
+D:\...\build\release\bin\gitgud.exe C:\path\to\some\repo   # opens that one ("." works)
 ```
 
-GitGud opens the repository in its working directory (or none — add one
-from the UI). Launched from a terminal it prints to that console;
+Without a path, GitGud reopens the repository you had open last. The first
+launch asks which interface to use (the default or the Depot one), then
+for Git or Perforce and a folder to open (*Backend selection*; Cancel opens
+none). `GITGUD_UI=default`, `depot`, or `path:<folder>` picks an interface
+for a run without asking. Launched from a terminal it prints to that console;
 `GITGUD_CONSOLE=1` forces a console window and `GITGUD_LOG=<file>` sends all
 output to a file. A crash writes a symbolized stack trace to that output and
-`gitgud-crash.dmp` next to the exe.
+`gitgud-crash.dmp` to `%APPDATA%\Gitgud\logs`, next to `CEGUI.log`. The app
+never writes into its own folder, which is read only when it's installed
+under Program Files.
 
 **Hot reload:** the app watches the `resources/` copy next to the exe. Edit
-layouts and scripts there (or edit the source tree and rebuild — the
+layouts and scripts there (or edit the source tree and rebuild; the
 resource sync is fast); saving reloads the UI in about a second. Skin files
 (`looknfeel/`, `schemes/`) need a restart.
 
@@ -104,6 +109,7 @@ when copied to another machine; the source tree's copy is only a fallback.
 ```powershell
 .\package.cmd              # build, assemble build\dist\GitGud, smoke-test it, zip it
 .\package.cmd -SkipBuild   # package the existing build\release\bin
+.\package.cmd -Installer   # and fail if Inno Setup can't build the installer
 ```
 
 The package is a self-contained folder of about 21 MB: `gitgud.exe`, every
@@ -113,7 +119,7 @@ version and source commit), `LICENSE`, and `THIRD_PARTY_NOTICES.txt`.
 
 `THIRD_PARTY_NOTICES.txt` holds the license of every third-party component
 that ships. After adding or upgrading a dependency, regenerate it and commit
-the result — packaging refuses to run while it's out of date:
+the result: packaging refuses to run while it's out of date:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\update-notices.ps1
@@ -125,71 +131,122 @@ at the upstream file, the text lives in `tools/notices/<package>.txt`.
 Before the smoke test, packaging checks that every DLL the binaries import is
 in the package or part of Windows. The smoke test then starts a copy of the
 package from an empty folder with a throwaway `%APPDATA%` and checks that it
-came up on its own files. The result is zipped as
-`build\dist\GitGud-win64.zip`, with one `GitGud\` folder inside.
+came up on its own files and wrote nothing into its own folder. The result is
+zipped as `build\dist\GitGud-win64.zip`, with one `GitGud\` folder inside.
+
+With [Inno Setup](https://jrsoftware.org/isinfo.php) 6 or later installed,
+the folder also becomes `build\dist\GitGud-win64-setup.exe`, from
+`installer\gitgud.iss` (without it, that step is skipped unless you pass
+`-Installer`). The installer defaults to Program Files for all users, offers
+a per-user install, lets you choose the folder, adds a Start menu shortcut
+(a desktop one optionally), and can add the folder to `PATH` for
+`gitgud .`. Uninstalling leaves `%APPDATA%\Gitgud` alone.
+
+Last come the update files that installed copies patch themselves from:
+`build\dist\GitGud-win64.pack` (every package file, deflated, back to back)
+and `update-manifest.txt` (each file's hash and place in the pack). The
+package itself carries `package-manifest.txt` (what that version installed)
+and `gitgud-patcher.exe`, which swaps the files while GitGud is closed.
+
+### Updates
+
+`src/app/Updater.*` checks the latest release's `update-manifest.txt`,
+downloads only the files whose hash differs (HTTP Range requests into the
+pack), verifies each, and stages them in `%LOCALAPPDATA%\Gitgud\updates`.
+At the next start, or on *Restart now*, `gitgud.exe` hands over to a copy of
+`gitgud-patcher.exe` (`src/patcher/`), which waits for every copy of the app
+to close, applies the files with a journal (rolled back on failure, or after
+a crash at the next attempt), and restarts GitGud. `src/update/UpdateCore.*`
+is shared by both and covered by `gitgud_tests "[update]"`.
+
+The manifest is signed (ECDSA P-256). `tools\new-update-key.ps1 -PrivateKeyFile
+<file outside the repo>` makes the key pair once: it writes the public key
+into `src\update\UpdateKey.h` (commit that) and the private key to the file,
+whose contents go into the GitHub Actions secret `GITGUD_UPDATE_SIGNING_KEY`.
+`package.ps1` signs when that variable is set; release builds
+(`-RequireSigned`, used for tags) fail without it. A build whose
+`UpdateKey.h` is empty never installs updates.
+
+To try the whole flow locally, package two versions with a test key
+(`GITGUD_UPDATE_SIGNING_KEY` set, `-UpdatePackUrl GitGud-win64.pack`), then run
+the older package with `GITGUD_UPDATE_URL` pointing at the newer
+`build\dist` folder and `GITGUD_UPDATE_PUBLIC_KEY` set to the test public key
+(base64 X||Y). `GITGUD_PATCHER_NO_UI=1` keeps the patcher from showing
+dialogs. Use scratch `APPDATA` and `LOCALAPPDATA`.
 
 ## Releases
 
-GitHub Actions (`.github/workflows/build.yml`) builds, runs the engine tests,
+CI (`.github/workflows/build.yml`) builds, runs the engine tests,
 packages, and smoke-tests every push and pull request. The runners have no
 GPU, so the smoke test borrows Mesa's software OpenGL (`-OpenGLRuntime`); those
 DLLs go next to the test's copy of the app only, never into the package.
+Inno Setup comes from its GitHub release at a pinned version, checked
+against a pinned SHA-256 (`INNO_VERSION` and `INNO_SHA256` in the workflow;
+update both together). Each run keeps the zip, the installer, and the
+update files as its `GitGud-win64` artifact for two weeks.
 
 To release, set the version in `CMakeLists.txt` (`project(... VERSION x.y.z)`)
 and `vcpkg.json`, commit, and push a tag:
 
 ```powershell
-git tag v1.1
-git push origin v1.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
-The workflow then publishes a GitHub release for the tag with
-`GitGud-win64.zip` attached. The latest one is always at
+The workflow then publishes a release for the tag with
+`GitGud-win64.zip`, `GitGud-win64-setup.exe`, `GitGud-win64.pack`, and
+`update-manifest.txt` attached; installed copies find the new version
+through the last two. The latest one is always at
 <https://github.com/Forasp/GitGudDesktop/releases/latest>.
 
 ## Tests
 
-- **Engine (C++)** — Catch2, 69 cases: `build\release\bin\gitgud_tests.exe`
+- **Engine (C++)**: Catch2, 97 cases: `build\release\bin\gitgud_tests.exe`
   (or `ctest --test-dir build/release`). The signing and LFS cases need
   `ssh-keygen` and `git-lfs` (Git for Windows ships both) and skip without.
-- **UI (Lua, scripted)** — `tests/ui/*.lua` drive the real UI without
+- **UI (Lua, scripted)**: `tests/ui/*.lua` drive the real UI without
   touching your mouse or keyboard and save screenshots:
 
   ```powershell
   powershell -File tests\ui\make-testrepo.ps1 -Dir C:\temp\gg-test
   $env:GITGUD_SCRIPT = "$PWD\tests\ui\workflows.lua"   # or features / remotes / walkthrough / perf / mod-example
+  $env:GITGUD_UI     = "default"                         # depot.lua needs "depot"
   $env:GITGUD_SHOTS  = "C:\temp\shots"
   $env:GITGUD_LOG    = "C:\temp\gg.log"
-  Start-Process build\release\bin\gitgud.exe -WorkingDirectory C:\temp\gg-test
+  Start-Process build\release\bin\gitgud.exe -ArgumentList C:\temp\gg-test
   ```
 
+  `GITGUD_PERF=<ms>` also logs every main-loop pass, live-resize step, and
+  Lua handler or timer slower than that, with the phase or source line.
   Grep the log for `[check]`, `[perf]`, and `failed`. Always point these at a
-  throwaway repository — they stage, commit, branch, and push. They also save
+  throwaway repository: they stage, commit, branch, and push. They also save
   settings, open tabs, and recent repositories to `%APPDATA%\Gitgud`; set
   `$env:APPDATA` to a scratch folder first to keep your own untouched.
+- **Perforce**: the `[p4][server]` engine cases and the `p4.lua` /
+  `depot-p4.lua` UI scripts need `p4.exe` and `p4d.exe` from Perforce's
+  downloads. Point `GITGUD_P4` and `GITGUD_TEST_P4D` at them, or the server
+  cases skip. For the UI scripts, `tests\ui\make-p4workspace.ps1 -Dir
+  C:\temp\gg-p4` makes a throwaway server and workspace and prints the
+  environment to launch `gitgud.exe C:\temp\gg-p4\ws` with. See
+  [Perforce workspaces ▸ Testing](Perforce#testing).
 
 ## Documentation
 
-`docs/` is the source for both the app's Help menu and the GitHub wiki.
-Edit a doc there, then republish the wiki (the Home, sidebar, and footer
-pages come from `tools/wiki/`):
-
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\publish-wiki.ps1   # -DryRun to preview
-```
+`docs/` is the source of the app's Help menu (it's copied next to the exe).
+This wiki is edited on its own, not generated from `docs/`.
 
 ## Troubleshooting
 
-- *Configure can't find vcpkg* — use the Developer PowerShell (or set
+- *Configure can't find vcpkg*: use the Developer PowerShell (or set
   `VCPKG_ROOT` to Visual Studio's `VC\vcpkg`).
-- *libgit2 target not found* — the vcpkg target is `libgit2::libgit2package`.
-- *SSH remotes say "unsupported URL protocol"* — libgit2 must be built with
+- *libgit2 target not found*: the vcpkg target is `libgit2::libgit2package`.
+- *SSH remotes say "unsupported URL protocol"*: libgit2 must be built with
   the `ssh` feature (`vcpkg.json` asks for it; it pulls in libssh2 and
   OpenSSL, so the first configure after that change takes a while).
-- *CEGUI wasn't found* — run `setup.cmd` with that preset (or build and
+- *CEGUI wasn't found*: run `setup.cmd` with that preset (or build and
   install CEGUI for that build type by hand, above).
-- *CMake 4 rejects CEGUI's `cmake_minimum_required`* — keep
+- *CMake 4 rejects CEGUI's `cmake_minimum_required`*: keep
   `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` (quoted, in PowerShell).
-- *Lua syntax check without running the app* — vcpkg's Lua has no `luac`;
+- *Lua syntax check without running the app*: vcpkg's Lua has no `luac`;
   compile a tiny `luaL_loadfile` program against
   `build\release\vcpkg_installed\x64-windows\lib\lua.lib`.
