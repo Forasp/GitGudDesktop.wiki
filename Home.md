@@ -19,8 +19,8 @@ build something different on the same engine.
   interface, from your first commit to resolving conflicts.
 - **[Using the Depot UI](Using-the-Depot-UI)**: the changelist-based
   interface, and how its changelists and shelves map onto Git.
-- **[Perforce Workspaces](Perforce)**: using GitGud with a Perforce server
-  (in development), and how to keep developing that backend.
+- **[Perforce Workspaces](Perforce)**: using GitGud with a Perforce server,
+  and how to keep developing that backend.
 
 ## Changing GitGud
 

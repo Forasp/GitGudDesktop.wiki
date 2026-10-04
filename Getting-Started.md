@@ -43,9 +43,6 @@ The choice is remembered for the next launch.
 
 ### Choose Git or Perforce
 
-> Builds of `main` only for now; the latest release goes straight to the
-> interface.
-
 Next comes *Backend selection*: GitGud works with Git repositories and with
 Perforce servers ([Perforce Workspaces](Perforce)). Pick a tab and a folder
 for your first workspace. **Continue** unlocks once the tab has what it

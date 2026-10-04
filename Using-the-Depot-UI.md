@@ -227,8 +227,7 @@ Open a Perforce workspace (*Connection ▸ New Perforce Workspace…*, or any
 folder with a `.p4config`) and none of the mapping above applies: pending
 changelists, check out, submit, and shelves are the server's own, and every
 command is the `p4` command it names. See
-[Perforce Workspaces ▸ The Depot UI on Perforce](Perforce#the-depot-ui-on-perforce)
-(in development).
+[Perforce Workspaces ▸ The Depot UI on Perforce](Perforce#the-depot-ui-on-perforce).
 
 ## Keyboard shortcuts
 

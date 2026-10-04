@@ -1,5 +1,5 @@
-> **In development.** Perforce support is on `main` but not in a release
-> yet. Build `main` to try it (see [Building](Building)).
+> **New in 1.5.0.** Perforce support is new, so expect rough edges; see
+> [Known gaps and next steps](#known-gaps-and-next-steps).
 
 GitGud works on Perforce (P4) servers as well as Git repositories. Both
 interfaces work the same way on either: the default UI stages, commits,

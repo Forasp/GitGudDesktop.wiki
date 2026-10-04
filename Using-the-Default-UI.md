@@ -52,7 +52,7 @@ and `.gitignore`.
 stream…* make a Perforce workspace, which then works like any repository
 here: staging opens files, committing submits, pulling gets latest, and
 branches are streams. Commands Perforce has no counterpart for are greyed
-out. See [Perforce Workspaces](Perforce) (in development).
+out. See [Perforce Workspaces](Perforce).
 
 ## The command palette
 
