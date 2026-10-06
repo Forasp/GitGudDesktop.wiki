@@ -1,10 +1,13 @@
-GitGud Desktop runs on 64-bit Windows and works with any Git server; no
-account is needed.
+GitGud Desktop runs on Windows (64-bit), Linux (x86-64), and macOS (Apple
+Silicon), and works with any Git server; no account is needed. On macOS, use
+Command wherever this guide says Ctrl.
 
 ## 1. Install
 
-Download one of these from the
-[latest release](https://github.com/Forasp/GitGudDesktop/releases/latest):
+Download the file for your system from the
+[latest release](https://github.com/Forasp/GitGudDesktop/releases/latest).
+
+### Windows
 
 - **[The installer](https://github.com/Forasp/GitGudDesktop/releases/latest/download/GitGud-win64-setup.exe)**
   (`GitGud-win64-setup.exe`). It installs to Program Files, or just for you
@@ -14,8 +17,40 @@ Download one of these from the
   (`GitGud-win64.zip`). Unzip it anywhere and run `gitgud.exe`; nothing is
   installed.
 
-Either way, GitGud keeps your settings in `%APPDATA%\Gitgud`, never in its
-own folder, so updating or moving it doesn't lose anything.
+### Linux
+
+Download `gitgud-desktop_<version>_amd64.deb` (Ubuntu 22.04 or later,
+Debian 12) or `gitgud-desktop-<version>-1.x86_64.rpm` (Fedora 36 or later)
+and install it:
+
+```bash
+sudo apt install ./gitgud-desktop_<version>_amd64.deb
+sudo dnf install ./gitgud-desktop-<version>-1.x86_64.rpm
+```
+
+It adds a menu entry and the `gitgud` command (`gitgud .` opens the current
+folder). The GitHub CLI used for *Sign in with browser* comes with the
+package. Git, git-lfs, gpg, and a keyring (libsecret) are used when
+installed; `zenity` or `kdialog` provide the **Browse…** folder picker.
+
+### macOS
+
+Download `GitGud-macOS-arm64.dmg` (Apple Silicon, macOS 12 or later), open
+it, and drag **GitGud Desktop** into Applications. The app isn't notarized,
+so the first time, right-click it in Applications and choose **Open**. The
+GitHub CLI is inside the app. Tools installed with Homebrew (git-lfs, gpg,
+p4) are found even when you open GitGud from Finder.
+
+### Where settings live
+
+GitGud keeps your settings outside its own folder, so updating or moving it
+doesn't lose anything:
+
+| System | Settings |
+|---|---|
+| Windows | `%APPDATA%\Gitgud` |
+| macOS | `~/Library/Application Support/Gitgud` |
+| Linux | `~/.config/gitgud` |
 
 ## 2. Pick an interface
 
@@ -23,8 +58,8 @@ The first time GitGud starts, it asks which interface you'd like.
 
 ![The interface picker shown on first launch](https://raw.githubusercontent.com/wiki/Forasp/GitGudDesktop/images/picker.png)
 
-1. **GitGud**, the default interface: changes and history side by side, a
-   commit graph, a branch tree, undo, and a console. See [Using the Default UI](Using-the-Default-UI).
+1. **GitGud**, the first interface: changes and history side by side, a
+   commit graph, a branch tree, undo, and a console. See [Using the GitGud Interface](Using-the-GitGud-Interface).
 2. **Depot**: pending changelists with shelving, submitted changelists, file
    history, and revision graph, time-lapse, and diff windows. See
    [Using the Depot UI](Using-the-Depot-UI).
@@ -61,7 +96,9 @@ opens the interface with nothing open.
 
 ![Backend selection, Perforce tab](https://raw.githubusercontent.com/wiki/Forasp/GitGudDesktop/images/backend-p4.png)
 
-1. **Server** (`P4PORT`), like `ssl:perforce.example.com:1666`.
+1. **Server** (`P4PORT`), like `ssl:perforce.example.com:1666`. GitGud
+   drives the `p4` command-line client; if it isn't installed, **Get p4…**
+   opens its download page.
 2. **User** on that server.
 3. **Local folder**: one of your workspaces opens as it is (GitGud asks
    the server for the workspace whose root is that folder).
@@ -103,15 +140,16 @@ one, GitGud reopens the repository you had open last.
 
 When a server wants credentials you haven't saved, GitGud asks for a
 username and password (use an access token for hosted services) and stores
-them in the Windows Credential Manager. If the server later refuses them,
-GitGud forgets them and asks again.
+them in your system's credential store: the Windows Credential Manager, the
+login Keychain on macOS, or the system keyring on Linux. If the server later
+refuses them, GitGud forgets them and asks again.
 
 GitHub doesn't accept account passwords, so for github.com GitGud offers
 **Sign in with browser**: it shows a one-time code, opens GitHub, and saves
-the token once you approve. This runs through the GitHub CLI (`gh`): a copy
-on your PATH is used as is; otherwise GitGud asks, then downloads the latest
-release into `%APPDATA%\Gitgud\tools\gh` and keeps it up to date. If `gh`
-is already signed in, GitGud just uses that. **Use a token** takes a
+the token once you approve. This runs through the GitHub CLI (`gh`). On Linux and macOS it comes with
+GitGud. On Windows, a copy on your PATH is used as is; otherwise GitGud
+asks, then downloads the latest release into `%APPDATA%\Gitgud\tools\gh` and
+keeps it up to date. If `gh` is already signed in, GitGud just uses that. **Use a token** takes a
 personal access token.
 
 **SSH remotes** (`git@host:owner/repo.git`) use your SSH agent, then your
@@ -120,16 +158,16 @@ menu) lists them, copies a public key to paste into your Git host, and
 generates a new one. The first time you connect to a server GitGud shows its
 host key fingerprint and asks whether to trust it; if a known server's key
 ever *changes*, it refuses and warns you. A key's passphrase is asked for
-once and kept in the Credential Manager.
+once and kept in your credential store.
 
 To sign your commits, use *Commit signing…* (GitGud: *File* menu; Depot:
 *Tools* menu), with gpg or an SSH key.
 
 ## 6. Stay up to date
 
-*Help ▸ Check for Updates…* (in both interfaces) says whether a newer
-version is out. **Download** fetches only the files that changed, in the
-background while you keep working (progress is on the status bar). When
+**Windows.** *Help ▸ Check for Updates…* (in both interfaces) says whether a
+newer version is out. **Download** fetches only the files that changed, in
+the background while you keep working (progress is on the status bar). When
 it's done, **Restart now** installs it, or it's installed the next time
 GitGud starts; your repositories and tabs come back as they were.
 
@@ -145,10 +183,17 @@ default), GitGud checks shortly after starting and about once a day and
 offers each new version once. Every update is signed; GitGud refuses one
 that isn't. Builds you compile yourself don't update themselves.
 
+**Linux.** GitGud doesn't update itself: install the newer `.deb` or `.rpm`
+the same way as before. *Check for Updates…* tells you so.
+
+**macOS.** GitGud doesn't update itself: *Check for Updates…* opens the
+releases page, where you download the new `GitGud-macOS-arm64.dmg` and
+replace the app in Applications with the one inside.
+
 ## Next steps
 
-- [Using the Default UI](Using-the-Default-UI): committing, history, the commit graph, branches, conflicts,
-  and everything else in the default interface.
+- [Using the GitGud Interface](Using-the-GitGud-Interface): committing, history, the commit graph, branches, conflicts,
+  and everything else in the GitGud interface.
 - [Using the Depot UI](Using-the-Depot-UI): changelists, shelving, submitting, and the Depot windows.
 - [Modding](Modding): restyle, rearrange, or extend either interface while it
   runs.

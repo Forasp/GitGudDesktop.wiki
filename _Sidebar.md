@@ -3,7 +3,7 @@
 **Using GitGud**
 
 - [Getting Started](Getting-Started)
-- [Using the Default UI](Using-the-Default-UI)
+- [Using the GitGud Interface](Using-the-GitGud-Interface)
 - [Using the Depot UI](Using-the-Depot-UI)
 - [Perforce Workspaces](Perforce)
 

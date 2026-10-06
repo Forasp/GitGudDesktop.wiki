@@ -43,13 +43,13 @@ resources/
   imagesets/              the icon atlas (regenerate with make-atlas.ps1)
   uis/                    other interfaces: depot/ (the Depot UI) and
                           picker/ (the chooser shown on first launch)
-  ui.ini                  the default UI's name and description
+  ui.ini                  the GitGud UI's name and description
 ```
 
 ## 2. The dev loop
 
-The running app watches the `resources/` copy next to `gitgud.exe`
-(`build/release/bin/resources`). Edit there for instant feedback, or edit the
+The running app watches the `resources/` copy next to the app (`build/release/bin/resources`;
+inside `gitgud.app/Contents/Resources` on macOS). Edit there for instant feedback, or edit the
 source tree and run `cmake --build --preset release` (it re-syncs resources
 without recompiling). Saving any layout or script reloads the UI: the layout
 is rebuilt and the Lua VM restarts from `main.lua`.
@@ -138,7 +138,7 @@ a time, Escape closes, and what was underneath repaints afterwards.
 | `ui/dialog.lua` | `dialog.show{title, message, fields, checks, ok, onOk}`, `dialog.confirm`, `dialog.prompt`, `dialog.alert`, `dialog.showModal` / `hideModal` for your own modal windows |
 | `ui/popup.lua` | `popup.open(name, {anchor, focus, onClose})`: dropdowns that close on click-away / Escape |
 | `ui/placeholder.lua` | grey hint text in empty editboxes |
-| `core/keys.lua` | `keys.bind("ctrl+alt+x", fn)` (menu items with a `shortcut` bind automatically) |
+| `core/keys.lua` | `keys.bind("ctrl+alt+x", fn)` (menu items with a `shortcut` bind automatically), `keys.label(combo)` for showing one ("Ctrl+Alt+X", or "⌥⌘X" on macOS), `keys.text(s)` to show the shortcuts written in a text the macOS way, `keys.adaptTooltips(names)` for layout tooltips |
 | `core/status.lua` | `status.ok / info / warn / error(msg)`, `status.report(okMsg, gitgud.call(...))` |
 | `core/settings.lua` | `settings.get(key, default)` / `settings.set(key, value)`, persisted per user |
 | `core/text.lua` | `text.colour(C.cyan, s)`, `text.escape`, `text.plural`, `text.ago`, path helpers |
@@ -229,9 +229,9 @@ throwaway repository.
 ## 9. Your own interface
 
 Mods extend the interface you have; a **UI package** replaces it. GitGud
-ships two: the default UI (`resources/` itself) and the Depot UI
+ships two: the GitGud UI (`resources/` itself, id `default`) and the Depot UI
 (`resources/uis/depot/`, see [Using the Depot UI](Using-the-Depot-UI)). Switch with **File ▸ Switch user
-interface…** (default UI) or **Edit ▸ Preferences ▸ Switch User
+interface…** (GitGud UI) or **Edit ▸ Preferences ▸ Switch User
 Interface…** (Depot UI); the first launch asks.
 
 A package is a folder:
@@ -252,14 +252,14 @@ it in `resources/uis/<id>/` to ship it as a built-in.
 
 What a package gets for free:
 
-- **The default UI's Lua.** `require` searches your `scripts/` first, then
+- **The GitGud UI's Lua.** `require` searches your `scripts/` first, then
   `resources/scripts`, so `core/`, `ui/` (menus, dialogs, the command
   palette), and even `views/` modules are there to reuse: the Depot UI uses
   `views/sync.lua` for push/pull and sign-in, `views/repositories.lua` for
   clone/open. A file of your own with the same name wins: the Depot UI's
   `scripts/core/palette.lua` recolours every shared widget.
-- **The default UI's layouts.** Your `layouts/` is where layout files
-  resolve; the default UI's are resource group `gitgud-layouts`:
+- **The GitGud UI's layouts.** Your `layouts/` is where layout files
+  resolve; the GitGud UI's are resource group `gitgud-layouts`:
   ```xml
   <LayoutImport filename="dialogs/dialog.xml" resourceGroup="gitgud-layouts"/>
   ```
@@ -272,7 +272,7 @@ What a package gets for free:
   runs (colours, fonts, imagery), and the base comes back when you switch
   away. Fonts you can name in looks and layouts: `Gitgud-UI` (Inter),
   `Gitgud-UI-Bold`, `-Small`, `-Title`, `-Large`, `Gitgud-Mono` (JetBrains
-  Mono), and the platform font `Gitgud-System` (Segoe UI), `-Bold`, `-Small`.
+  Mono), and the platform font `Gitgud-System` (Segoe UI on Windows), `-Bold`, `-Small`.
 - **Pop-out windows.** `gitgud.openWindow{id, title, layout, width, height}`
   opens a real OS window showing a layout from your `layouts/`; its widgets
   are named `"<id>:<name>"` (so one layout can back several windows), and
@@ -280,7 +280,7 @@ What a package gets for free:
   typed at. The Depot UI's Diff, Revision Graph, Time-lapse, and Folder Diff
   windows are built this way (`scripts/depot/windows*`).
 - **The window frame.** `gitgud.setWindowBordered(true)` gives the main
-  window the OS title bar (the default UI draws its own).
+  window the OS title bar (the GitGud UI draws its own).
 
 A minimal package:
 

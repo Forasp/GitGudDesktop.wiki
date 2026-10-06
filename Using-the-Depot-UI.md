@@ -1,12 +1,13 @@
 GitGud's second interface is built around changelists, like other popular
 revision control software, in the Dagobah palette. It works on the same
-repositories as the default UI ([Using the Default UI](Using-the-Default-UI)). Git has no server-side
+repositories as the GitGud UI ([Using the GitGud Interface](Using-the-GitGud-Interface)). Git has no server-side
 changelists, so a few changelist ideas are mapped onto Git as described
 under *How changelist ideas map to Git*. Pick it on first launch or switch
 to it any time ([Getting Started](Getting-Started)); switch back with *File ▸ Switch User
 Interface…* or *Edit ▸ Preferences ▸ Switch User Interface…*.
 
 Numbered steps match the numbered markers in the screenshot next to them.
+On macOS, use Command wherever this page says Ctrl.
 
 ## The window
 
@@ -78,7 +79,7 @@ a Perforce server instead (see *On a Perforce workspace*).
 
 New files show as *not added* until you **Mark for Add** (the **Add**
 button); turn on *Preferences ▸ Show new files in the default changelist*
-to list them all. **Mark for Delete** removes the file (to the Recycle Bin)
+to list them all. **Mark for Delete** removes the file (to the Recycle Bin, or the Trash on macOS and Linux)
 and opens the deletion; **Rename/Move** moves a file and opens both sides.
 
 ### Submitting
@@ -145,7 +146,10 @@ graph, branch or label from it, copy it to the current branch
   changelist, owner, and sync state. Double-click switches the workspace to
   one; right-click to merge/integrate it, squash, rebase, compare (folder
   diff), track, rename, or delete. **Show remote branches** **(2)** hides
-  or shows the remote ones; **New Branch…** **(3)** creates one.
+  or shows the remote ones; **New Branch…** **(3)** creates one. If
+  uncommitted changes are in the way of switching, getting the latest, or
+  a new branch, GitGud names the files and offers **Stash and continue**
+  (**Get Latest** and **Get Revision** do the same).
 - **Labels**: Git tags. Label any changelist from its context menu; *Push
   Labels* shares them.
 - **Workspaces**: this repository's worktrees and every repository you've

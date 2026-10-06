@@ -1,13 +1,14 @@
-GitGud Desktop is a Git client you can reshape. The engine is C++ over
-libgit2; everything above it (layouts, skin, menus, shortcuts, whole
-workflows) is XML and Lua that reloads while the app runs. No recompiling,
-no restarting.
+GitGud Desktop is a Git and Perforce client you can reshape. The engine is
+C++ over libgit2 (and the `p4` command line for Perforce); everything above
+it (layouts, skin, menus, shortcuts, whole workflows) is XML and Lua that
+reloads while the app runs. No recompiling, no restarting. It runs on
+Windows, Linux, and macOS.
 
-It ships with two interfaces similar to other popular revision control
-software. The default one has changes and history side by side, a commit
-graph, undo, interactive rebase, and a merge tool. The Depot interface has
-pending changelists, shelving, a revision graph, and separate diff windows.
-Pick one on first launch and switch whenever you like.
+It ships with two interfaces. The GitGud interface has changes and history
+side by side, a commit graph, a branch tree, undo, interactive rebase, and a
+merge tool. The Depot interface has pending changelists, shelving, a
+revision graph, and separate diff windows. Both work on Git repositories and
+Perforce workspaces. Pick one on first launch and switch whenever you like.
 Treat it as a starting point: move it around, re-theme it, strip it down, or
 build something different on the same engine.
 
@@ -15,7 +16,7 @@ build something different on the same engine.
 
 - **[Getting Started](Getting-Started)**: install, pick an interface, open a
   repository, sign in, and stay up to date.
-- **[Using the Default UI](Using-the-Default-UI)**: a tour of the default
+- **[Using the GitGud Interface](Using-the-GitGud-Interface)**: a tour of the GitGud
   interface, from your first commit to resolving conflicts.
 - **[Using the Depot UI](Using-the-Depot-UI)**: the changelist-based
   interface, and how its changelists and shelves map onto Git.

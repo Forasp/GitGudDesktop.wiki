@@ -1,16 +1,19 @@
-> **New in 1.5.0.** Perforce support is new, so expect rough edges; see
+> **New in 1.5.0.** Perforce support is new, so expect rough edges (it
+> works on Windows, Linux, and macOS); see
 > [Known gaps and next steps](#known-gaps-and-next-steps).
 
 GitGud works on Perforce (P4) servers as well as Git repositories. Both
-interfaces work the same way on either: the default UI stages, commits,
+interfaces work the same way on either: the GitGud UI stages, commits,
 branches, and merges; the Depot UI works with pending changelists, check
 out, and shelves. On a Perforce workspace every one of those runs a `p4`
 command against your server.
 
 GitGud drives the official `p4` command-line client, so install it first
-(it comes with the Perforce client installers, or as a single `p4.exe`). GitGud
-finds it on `PATH`, in `C:\Program Files\Perforce`, or wherever the
-`GITGUD_P4` environment variable points.
+(it comes with the Perforce client installers, or as a single `p4` or
+`p4.exe`; *Backend selection* has a **Get p4…** button that opens the
+download page). GitGud finds it on `PATH`, in `C:\Program Files\Perforce` on
+Windows, in `/usr/local/bin` and `/opt/homebrew/bin` on macOS and Linux, or
+wherever the `GITGUD_P4` environment variable points.
 
 ## Setting up
 
@@ -30,11 +33,11 @@ finds it on `PATH`, in `C:\Program Files\Perforce`, or wherever the
     server: there's no Perforce equivalent of starting a repository with
     nothing but a folder.
 
-  Open it again later from *File ▸ Backend selection…* (default UI) or
+  Open it again later from *File ▸ Backend selection…* (GitGud UI) or
   *Connection ▸ Backend Selection…* (Depot); there the folder is optional,
   so it can also just change the default. Screenshots:
   [Getting Started](Getting-Started#choose-git-or-perforce).
-- **Set up a Perforce workspace** (the Perforce "clone"): the default UI's
+- **Set up a Perforce workspace** (the Perforce "clone"): the GitGud UI's
   *Add ▸ Set up Perforce workspace…* (or *Clone repository…* when Perforce
   is the default), the Depot UI's *Connection ▸ New Perforce Workspace…*.
   Enter the server, user, a stream (`//project/main`) or, in a classic
@@ -60,17 +63,18 @@ file you changed without opening it.
 
 ## Signing in
 
-When the server asks for a password, GitGud asks once and saves it in the
-Windows Credential Manager (`p4:<P4PORT>`). It logs in with `p4 login` and
+When the server asks for a password, GitGud asks once and saves it in your
+system's credential store (the Windows Credential Manager, the login
+Keychain on macOS, the system keyring on Linux) as `p4:<P4PORT>`. It logs in with `p4 login` and
 keeps the ticket in memory; tickets you already have from the `p4` command
 line work as they are. A refused password is removed and asked for again.
 Unicode servers are detected and used with `P4CHARSET=utf8`.
 
 ## How Git ideas map
 
-![The default UI on a Perforce workspace, numbered](https://raw.githubusercontent.com/wiki/Forasp/GitGudDesktop/images/p4-default-changes.png)
+![The GitGud UI on a Perforce workspace, numbered](https://raw.githubusercontent.com/wiki/Forasp/GitGudDesktop/images/p4-default-changes.png)
 
-The default UI on a Perforce workspace (stream `//starfield/main`):
+The GitGud UI on a Perforce workspace (stream `//starfield/main`):
 
 1. **Changes**: opened files are ticked (staged). `README.md` was edited
    without being opened, so it isn't; ticking it opens it.
@@ -173,7 +177,7 @@ still work as described in [Using the Depot UI](Using-the-Depot-UI).
   call `gitgud.p4Trust(port)` from the console.
 - *Workspace 'x' doesn't exist*: the `.p4config` names a workspace the
   server doesn't have (deleted, or another server).
-- Everything GitGud ran is in the console pane (default UI) or the Log
+- Everything GitGud ran is in the console pane (GitGud UI) or the Log
   (Depot), with the server's own messages.
 
 ## For developers
@@ -239,8 +243,8 @@ are more stable than its text messages.
   variables those tests skip, so CI runs only the marshal tests.
 - `tests/ui/make-p4workspace.ps1 -Dir <scratch> -P4 <p4.exe> -P4D <p4d.exe>`
   makes a server and workspace for the UI harness; it prints the
-  environment to launch with (a scratch `P4TICKETS`, so the Credential
-  Manager isn't involved). [`tests/ui/p4.lua`](https://github.com/Forasp/GitGudDesktop/blob/main/tests/ui/p4.lua) (default UI) and
+  environment to launch with (a scratch `P4TICKETS`, so the credential
+  store isn't involved). [`tests/ui/p4.lua`](https://github.com/Forasp/GitGudDesktop/blob/main/tests/ui/p4.lua) (GitGud UI) and
   [`tests/ui/depot-p4.lua`](https://github.com/Forasp/GitGudDesktop/blob/main/tests/ui/depot-p4.lua) (Depot UI) drive the real interface on it, the
   same way as the other scripts in `tests/ui/`.
 

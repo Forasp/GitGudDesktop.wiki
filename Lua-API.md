@@ -55,7 +55,7 @@ Scripts reach the app only through the global `gitgud` table. Conventions:
 | `setStagedLines(path, {indices}, lineCount)` | make exactly those lines staged; `lineCount` = total lines in that diff (a mismatch fails instead of staging the wrong lines) |
 | `discardLines(path, {indices}, lineCount)` | revert those lines in the working tree and index |
 | `stageHunk(path, i)` / `unstageHunk(path, i)` | older hunk API (indices into the unstaged / staged diff) |
-| `discard(path \| {paths})` | throw away all changes; new files go to the Recycle Bin |
+| `discard(path \| {paths})` | throw away all changes; new files go to the Recycle Bin (the Trash on macOS and Linux) |
 | `ignore(pattern)` | append to `.gitignore` |
 | `commit(message)` | commit the index; returns the OID (creates the merge commit during a merge) |
 | `amend(message)` | replace the last commit (keeps its author); returns the OID |
@@ -76,11 +76,11 @@ fails the commit with the tool's message.
 | Function | Effect |
 |---|---|
 | `createBranch(name, start?)` | from HEAD or any revision |
-| `checkout(name)` | switch (a remote branch creates a local tracking branch) |
-| `checkoutCommit(oid)` | detached HEAD |
+| `checkout(name)` | switch (a remote branch creates a local tracking branch). When uncommitted changes would be overwritten it changes nothing and returns `nil, message, paths` (the files in the way) |
+| `checkoutCommit(oid)` | detached HEAD; `nil, message, paths` as for `checkout` |
 | `renameBranch(old, new)` / `deleteBranch(name)` | local branches |
 | `createTag(name, target?, message?)` / `deleteTag(name)` | annotated when a message is given |
-| `merge(branch)` / `squashMerge(branch)` | `{kind, message, conflicts}`; kind `uptodate`, `fastforward`, `merged`, `conflicts` |
+| `merge(branch)` / `squashMerge(branch)` | `{kind, message, conflicts}`; kind `uptodate`, `fastforward`, `merged`, `conflicts`; `nil, message, paths` as for `checkout` |
 | `rebase(branch)` / `continueRebase()` | `{kind, message, conflicts}`; kind `uptodate`, `done`, `conflicts` |
 | `resolveConflict(path, "ours" \| "theirs")` | take one side and stage it |
 | `abortOperation()` | abort a merge / rebase / cherry-pick / revert |
@@ -99,7 +99,7 @@ fails the commit with the tool's message.
 |---|---|
 | `fetch(remote)` | `fetch.*` |
 | `fetchAll()` | `fetch.*`: every remote; `error` names the ones that failed (the rest are still fetched) |
-| `pull(remote)` | `pull.*`: merges the upstream when it lives on `remote`, else `remote/<branch>`; `done` detail is `"kind\|message"` (kind as for `merge`) |
+| `pull(remote)` | `pull.*`: merges the upstream when it lives on `remote`, else `remote/<branch>`; `done` detail is `"kind\|message"` (kind as for `merge`), or `"blocked\|"` and the paths in the way, one per line, when uncommitted changes stopped the merge (the fetch still happened) |
 | `push(remote, {force = bool, setUpstream = bool})` | `push.*`: goes to the upstream branch when it lives on `remote` (else the same name); sets the upstream on first push, or always with `setUpstream` |
 | `pushTags(remote)` | `pushTags.*` |
 | `deleteRemoteBranch(remote, branch)` | `deleteRemoteBranch.*` |
@@ -164,7 +164,7 @@ dot above HEAD for uncommitted changes. Show a row's picture inline:
 | `getRect(name)` | `x, y, width, height` on screen, or `nil` |
 | `focus(name)` / `bringToFront(name)` | |
 | `createWindow(type, name, parent)` / `destroyWindow(name)` | runtime widgets (raise events like layout widgets) |
-| `loadLayout(file, parent = "Root")` | attach a layout file (relative to the running UI's `layouts/`; `resources/layouts` for the default UI) |
+| `loadLayout(file, parent = "Root")` | attach a layout file (relative to the running UI's `layouts/`; `resources/layouts` for the GitGud UI) |
 | `suspendLayout(name, bool)` | pause/resume child layout around bulk changes |
 | `linkScroll(listA, listB)` | keep two lists scrolled together |
 | `isImage(path)` | true for image file types |
@@ -196,14 +196,14 @@ dot above HEAD for uncommitted changes. Show a row's picture inline:
 | `emit(event, detail)` | publish an event (delivered in the same frame) |
 | `after(ms, fn)` / `every(ms, fn)` → id | timers; `cancelTimer(id)` |
 | `now()` | milliseconds, monotonic |
-| `openExternal(path)` / `showInFolder(path)` | default app / Explorer |
+| `openExternal(path)` / `showInFolder(path)` | default app / the file manager (Explorer, Finder) |
 | `spawn(commandLine, cwd?)` | start a program |
 | `pickFolder(title)` | folder picker; `nil` if cancelled |
 | `setClipboard(text)` | |
 | `pathExists(path)` | |
 | `readRepoFile(rel)` / `writeRepoFile(rel, text)` | files inside the open repository only |
 | `trashRepoFile(rel)` | move a file inside the open repository to the Recycle Bin |
-| `configRead(name)` / `configWrite(name, text)` | per-user files in `%APPDATA%\Gitgud` |
+| `configRead(name)` / `configWrite(name, text)` | per-user files in `%APPDATA%\Gitgud` (`~/Library/Application Support/Gitgud` on macOS, `~/.config/gitgud` on Linux) |
 | `docs()` | `{ {name, path}, … }` for the shipped docs folder |
 | `findProgram(name)` | full path of a program on PATH (or bundled with Git for Windows), or `nil` |
 | `runProgram({program, args…}, cwd?, stdin?)` | run to completion: `{code, output, error}`, or `nil, msg` if it can't start. Blocks, so quick tools only |
@@ -215,19 +215,22 @@ dot above HEAD for uncommitted changes. Show a row's picture inline:
 | `installTool(name, {url, sha256, tool, version})` | download a .zip, check its SHA-256, unpack it into `<app data>/tools/<tool>/<version>` and remove older versions; `<name>.done` carries the folder |
 | `installedTools(tool)` | `{ {version, dir}, … }` installed by `installTool` |
 | `homeDir()` | the user's home folder |
+| `appDir()` | the folder the app runs from (holds `resources/`, `docs/`, and on Linux and macOS the bundled `gh/`); on macOS the app bundle's `Contents/Resources` |
 | `version` | app version string |
+| `platform` | `"windows"`, `"macos"` or `"linux"` |
 
 ### App events
 
 `app.started` (detail `"hot-reload"` after a reload), `app.focusGained`,
 `app.fileDropped` (path), `key` (combo, e.g. `"ctrl+shift+p"`, also plain
-`"up"`, `"down"`, `"pageup"`, `"pagedown"`; see `core/keys.lua`),
+`"up"`, `"down"`, `"pageup"`, `"pagedown"`; see `core/keys.lua`. On macOS Command is reported as `ctrl`, so
+bindings work unchanged),
 `status.changed`, `repo.changed`, `repo.error`, `credential.missing`,
 `credential.rejected`,
 `ssh.unknownHost`, `console.output` / `console.done`, `window.state`
 (`"maximized"` / `"restored"`),
 `window.resized` (`"WxH"`), plus the network events above. Scripts can ask
-the window to `window.minimize`, `window.toggleMaximize`, `window.close`.
+the window to `window.minimize`, `window.toggleMaximize` (zoom on macOS), `window.close`.
 Pop-out windows add `window.closed` (id), `window.key` (`"id|combo"`; a
 pop-out's shortcuts don't reach `key`), `window.focused` (id), and
 `window.popOutResized` (`"id|WxH"`).
@@ -241,7 +244,7 @@ pop-out's shortcuts don't reach `key`), `window.focused` (id), and
 | `windows()` | the open pop-out ids |
 | `setWindowBordered(bool)` | the main window's OS frame on (native title bar) or off (the UI draws its own) |
 | `currentUi()` | the running interface: `{id, name, description, root, builtIn}`; id `"default"`, a built-in's folder name, or `"path:<folder>"` |
-| `uiList()` | the interfaces to choose from (same shape), the default first |
+| `uiList()` | the interfaces to choose from (same shape), GitGud's first |
 | `switchUi(id, remember = true)` | switch after the current handler returns (every window's widgets and the Lua VM start over); `remember` makes it the one GitGud starts with. `nil, msg` for a folder that isn't a UI package |
 | `showUiPicker()` / `previousUi()` | run the interface picker (not remembered); the interface that was running before |
 | `firstLaunch()` | `true` until an interface has been chosen |

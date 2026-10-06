@@ -1,14 +1,15 @@
-A tour of the interface GitGud starts with (called *GitGud* in the interface
-picker). It works against any Git server, and every part of it can be
+A tour of the GitGud interface, the one GitGud starts with. It works against any Git server, and every part of it can be
 changed or replaced (see [Modding](Modding)). GitGud also ships the Depot
 interface, built around changelists ([Using the Depot UI](Using-the-Depot-UI)). New to GitGud? Start with
 [Getting Started](Getting-Started).
 
 Numbered steps match the numbered markers in the screenshot next to them.
+On macOS, use Command wherever this page says Ctrl; menus show the Mac's
+shortcut symbols.
 
 ## The window
 
-![The default UI's main window with its parts numbered](https://raw.githubusercontent.com/wiki/Forasp/GitGudDesktop/images/default-window.png)
+![The GitGud UI's main window with its parts numbered](https://raw.githubusercontent.com/wiki/Forasp/GitGudDesktop/images/default-window.png)
 
 1. **Menus**: File, Edit, View, Repository, Branch, and Help.
 2. **Current repository**: switch repositories or add one.
@@ -117,7 +118,7 @@ back next time.
 Right after committing, **Undo** puts the commit back as staged changes with
 its message in the box.
 
-Right-click a file to discard its changes (new files go to the Recycle Bin),
+Right-click a file to discard its changes (new files go to the Recycle Bin, or the Trash on macOS and Linux),
 ignore it or its whole extension, see its **history** or **blame**, track its
 kind of file with Git LFS, copy its path, reveal it, or open it.
 Double-click opens it in your editor. *Discard all changes* is in the Edit
@@ -129,7 +130,9 @@ signed, with gpg or with an SSH key.
 ## Diffs
 
 - **View ▾** switches between split and unified diffs and can hide
-  whitespace-only changes.
+  whitespace-only changes. While they're hidden they're also left out of
+  what you include: a file's box and the line boxes include every other
+  change, and whitespace-only changes stay uncommitted.
 - **Changed words** inside a modified line are highlighted more strongly than
   the rest of the line (View ▸ Highlight changed words turns it off).
 - Files stored with **Git LFS** show "Git LFS file" with the old and new
@@ -206,7 +209,8 @@ commit* / *before this commit*. Escape closes the view.
 3. **New branch** branches from the current one (your changes come along).
 4. The **default branch**, your most **recent branches**, the rest, and
    remote-only branches. Click one to switch; if uncommitted changes would
-   be overwritten, GitGud offers to stash them first.
+   be overwritten, GitGud names the files and offers to **stash and continue**
+   (merging does the same).
 5. **Merge into current…** and **Rebase current…** switch the list into a
    pick-a-branch mode.
 
@@ -248,6 +252,8 @@ force push afterwards.
 
 *Repository ▸ Add worktree…* checks a branch out into a second folder, so
 you can work on two branches without stashing; it opens in a new tab.
+Switching to a branch that another worktree has checked out is refused
+before anything changes.
 Submodules show whether they're cloned and at the commit their parent
 records; *Update* clones or updates them.
 
@@ -291,7 +297,9 @@ The sync button (or Repository ▸ Push / Pull / Fetch all) pushes and pulls
 the current branch through the remote its upstream lives on, and fetches
 every remote. A branch that isn't published yet goes to `origin`; when the
 repository has several remotes, GitGud asks which one (and tracks it from
-then on). GitGud fetches in the background every 15 minutes. *Force push…*
+then on). If uncommitted changes are in the way of a pull, GitGud names the
+files and offers to stash them and pull. GitGud fetches in the background
+every 15 minutes. *Force push…*
 overwrites the remote branch after you've rewritten history; *Push tags*
 publishes tags.
 
@@ -308,7 +316,8 @@ its branches and everything that tracks it.
 Signing in to a server works the same in both interfaces; see
 [Getting Started ▸ Signing in to a server](Getting-Started#5-signing-in-to-a-server).
 
-**Git LFS**: with git-lfs installed (it comes with Git for Windows), files
+**Git LFS**: with git-lfs installed (it comes with Git for Windows; elsewhere, install
+it with your package manager), files
 your `.gitattributes` sends to LFS are stored as pointers when you commit and
 downloaded when you check out, like the command line does. *Repository ▸ Git
 LFS* tracks new patterns, pulls LFS files, and shows `git lfs status`. When
@@ -316,9 +325,8 @@ you push, GitGud uploads the LFS files first.
 
 ## The console
 
-**View ▸ Console** (Ctrl+J) opens a command line docked at the bottom. Type a
-command and press Enter: it runs in the repository's folder and its output
-streams in. ↑/↓ recall earlier commands, **Stop** cancels the running one,
+**View ▸ Console** (Ctrl+J) opens a command line docked at the bottom. Type a command and press Enter: it runs in the repository's folder (through
+`/bin/sh` on Linux and macOS) and its output streams in. ↑/↓ recall earlier commands, **Stop** cancels the running one,
 `cls` clears. Commands can't ask for input (there's no terminal behind them);
 for interactive tools use *Repository ▸ Open in terminal*.
 
@@ -357,7 +365,7 @@ Backend selection…* (Git or Perforce for new repositories) are covered in
 | Ctrl+Shift+B | Compare to branch |
 | Ctrl+Shift+M / H / I | Merge / squash-merge / rebase |
 | Ctrl+N / Ctrl+O / Ctrl+Shift+O | New / add / clone repository |
-| Ctrl+Shift+F / Ctrl+Shift+E / Ctrl+\` | Show in Explorer / editor / terminal |
+| Ctrl+Shift+F / Ctrl+Shift+E / Ctrl+\` | Show in the file manager (Explorer, Finder) / editor / terminal |
 | Ctrl+, | Options |
 | F5 | Refresh |
 | F11 | Maximize / restore |

@@ -1,4 +1,5 @@
-Windows + Visual Studio is the tested setup.
+Windows + Visual Studio is the tested setup. Linux and macOS build too (see
+[Linux](#linux) and [macOS](#macos)); they're newer and less tested.
 
 ## Quick start: `setup.cmd`
 
@@ -20,6 +21,100 @@ it only redoes what changed.
 
 vcpkg installs SDL2, libgit2, Lua, stb, Catch2, and CEGUI's dependencies
 (glm, glew, pugixml, freetype) automatically on first configure.
+
+## Linux
+
+`setup.sh` does what `setup.cmd` does. It needs a compiler, CMake, Ninja,
+a vcpkg checkout in `VCPKG_ROOT`, and the development packages SDL2 builds
+against (without them SDL2 silently drops X11 or Wayland support). On
+Ubuntu 24.04:
+
+```bash
+sudo apt install build-essential cmake ninja-build pkg-config zip unzip \
+    autoconf autoconf-archive automake libtool bison flex python3-venv \
+    libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev \
+    libxinerama-dev libxss-dev libxxf86vm-dev libxkbcommon-dev \
+    libwayland-dev wayland-protocols libdecor-0-dev libegl1-mesa-dev \
+    libgl1-mesa-dev libglu1-mesa-dev libdbus-1-dev libibus-1.0-dev
+git clone https://github.com/microsoft/vcpkg ~/vcpkg && ~/vcpkg/bootstrap-vcpkg.sh
+export VCPKG_ROOT=~/vcpkg
+./setup.sh                      # release build (CEGUI too, the first time)
+./setup.sh --preset full --test # debug build, then run the engine tests
+```
+
+One Release CEGUI (`third_party/cegui-install-release`) serves every
+preset, and the app finds its libraries through its RPATH. Settings live in
+`$XDG_CONFIG_HOME/gitgud` (`~/.config/gitgud`). Optional desktop tools the
+app uses when present: `xdg-open`, `gio` (trash), `zenity` or `kdialog`
+(folder picker), and libsecret (saved passwords).
+
+Under WSL, build inside the Linux file system (not `/mnt/c`), and drop the
+Windows folders WSL appends to `PATH` (or set `appendWindowsPath = false`
+in `/etc/wsl.conf`): CMake's package searches otherwise crawl over them.
+
+### Linux packages: `package.sh`
+
+```bash
+sudo apt install rpm          # rpmbuild, for the .rpm (the .deb needs nothing extra)
+./package.sh                  # or --skip-build after ./setup.sh
+```
+
+It builds the release preset, downloads the GitHub CLI release named by
+`GH_VERSION` (checked against its published SHA-256) to bundle with the
+app, and runs CPack: `build/dist/gitgud-desktop_<version>_amd64.deb` and
+`gitgud-desktop-<version>-1.x86_64.rpm`. Both install the app to
+`/usr/lib/gitgud` (CEGUI's libraries and modules in its `lib/`, gh in
+`gh/`), link `/usr/bin/gitgud`, and add a menu entry and icons. Library
+dependencies are worked out from the binaries; git, git-lfs, gnupg,
+xdg-utils, libsecret and zenity are recommended (used when present).
+
+The packages need at least the glibc they were built against, so build
+them on the oldest distribution you support (Ubuntu 22.04 covers Debian 12,
+Ubuntu 22.04+, and Fedora 36+). Linux builds don't update themselves: the
+package manager does, and Help > Check for Updates says so.
+
+## macOS
+
+Apple Silicon (arm64), macOS 12 or later. `setup.sh` works as on Linux. It
+needs the Xcode command-line tools (`xcode-select --install`), CMake, Ninja
+and pkg-config (Homebrew: `brew install cmake ninja pkg-config`), and a vcpkg
+checkout in `VCPKG_ROOT`:
+
+```bash
+git clone https://github.com/microsoft/vcpkg ~/vcpkg && ~/vcpkg/bootstrap-vcpkg.sh
+export VCPKG_ROOT=~/vcpkg
+./setup.sh --test               # release build and engine tests
+open build/release/bin/gitgud.app
+```
+
+vcpkg builds for macOS 12 through the overlay triplet in `triplets/`
+(`CMakePresets.json` and `setup.sh` point vcpkg at it). The build makes a
+runnable app bundle, `build/release/bin/gitgud.app`: `resources/`, `docs/`
+and `cegui-datafiles/` in `Contents/Resources` (hot-reload watches that
+copy), CEGUI's libraries and modules in `Contents/Frameworks`. Settings live
+in `~/Library/Application Support/Gitgud`, saved passwords in the login
+Keychain (service "GitGud"). At startup the app takes `PATH` from the login
+shell, so tools installed with Homebrew are found when it's opened from
+Finder. Run another copy with `open -n build/release/bin/gitgud.app`.
+
+The window uses the display's full resolution on Retina screens: the UI is
+laid out in points, and text and the commit graph are drawn at two pixels
+per point (CEGUI patch 0012). `GITGUD_PIXEL_RATIO=2` shows on any display,
+on any platform, what a Retina screen would (at half size).
+
+### macOS disk image: `package.sh`
+
+```bash
+./package.sh                  # or --skip-build after ./setup.sh
+```
+
+On macOS it makes `build/dist/GitGud-macOS-arm64.dmg` holding
+`GitGud Desktop.app`: the built bundle plus gh (the `GH_VERSION` release,
+checked against its published SHA-256) in `Contents/Resources/gh`. It
+checks that every binary needs only the system and the bundle (`otool -L`)
+and signs the app ad hoc. The app isn't notarized, so the first time
+right-click it in Applications and choose Open. It doesn't update itself:
+Help > Check for Updates points to the releases page.
 
 ## What setup does, by hand
 
@@ -83,14 +178,16 @@ D:\...\build\release\bin\gitgud.exe                        # reopens the last re
 D:\...\build\release\bin\gitgud.exe C:\path\to\some\repo   # opens that one ("." works)
 ```
 
+On macOS the app is `build/release/bin/gitgud.app` (`open` it, or run
+`gitgud.app/Contents/MacOS/gitgud <path>`; `open -n` starts another copy).
 Without a path, GitGud reopens the repository you had open last. The first
-launch asks which interface to use (the default or the Depot one), then
+launch asks which interface to use (GitGud or Depot), then
 for Git or Perforce and a folder to open (*Backend selection*; Cancel opens
 none). `GITGUD_UI=default`, `depot`, or `path:<folder>` picks an interface
 for a run without asking. Launched from a terminal it prints to that console;
 `GITGUD_CONSOLE=1` forces a console window and `GITGUD_LOG=<file>` sends all
 output to a file. A crash writes a symbolized stack trace to that output and
-`gitgud-crash.dmp` to `%APPDATA%\Gitgud\logs`, next to `CEGUI.log`. The app
+`gitgud-crash.dmp` to the `logs` folder in the app data folder (`%APPDATA%\Gitgud`; see [Getting Started](Getting-Started#where-settings-live)), next to `CEGUI.log`. The app
 never writes into its own folder, which is read only when it's installed
 under Program Files.
 
@@ -104,7 +201,7 @@ The build also copies the handful of stock CEGUI data files GitGud uses
 `bin/cegui-datafiles`. The app prefers that folder, so `bin` still works
 when copied to another machine; the source tree's copy is only a fallback.
 
-## Package a build: `package.cmd`
+## Package a build on Windows: `package.cmd`
 
 ```powershell
 .\package.cmd              # build, assemble build\dist\GitGud, smoke-test it, zip it
@@ -182,26 +279,30 @@ GPU, so the smoke test borrows Mesa's software OpenGL (`-OpenGLRuntime`); those
 DLLs go next to the test's copy of the app only, never into the package.
 Inno Setup comes from its GitHub release at a pinned version, checked
 against a pinned SHA-256 (`INNO_VERSION` and `INNO_SHA256` in the workflow;
-update both together). Each run keeps the zip, the installer, and the
-update files as its `GitGud-win64` artifact for two weeks.
+update both together). Each run keeps its packages for two weeks as
+artifacts: the zip, the installer, and the update files (`GitGud-win64`),
+the .deb and .rpm (`GitGud-linux`), and the disk image (`GitGud-macos`).
 
 To release, set the version in `CMakeLists.txt` (`project(... VERSION x.y.z)`)
 and `vcpkg.json`, commit, and push a tag:
 
 ```powershell
-git tag v1.4.0
-git push origin v1.4.0
+git tag v1.5.2
+git push origin v1.5.2
 ```
 
-The workflow then publishes a release for the tag with
+Once every platform has built, the workflow publishes a release for the tag
+with the files of every artifact named `GitGud-*`, so name package artifacts
+that way and anything else (test screenshots) otherwise: Windows
 `GitGud-win64.zip`, `GitGud-win64-setup.exe`, `GitGud-win64.pack`, and
-`update-manifest.txt` attached; installed copies find the new version
-through the last two. The latest one is always at
+`update-manifest.txt` (installed copies find the new version through the
+last two, so every release needs them), the Linux .deb and .rpm, and
+`GitGud-macOS-arm64.dmg`. The latest one is always at
 <https://github.com/Forasp/GitGudDesktop/releases/latest>.
 
 ## Tests
 
-- **Engine (C++)**: Catch2, 97 cases: `build\release\bin\gitgud_tests.exe`
+- **Engine (C++)**: Catch2, over 100 cases: `build\release\bin\gitgud_tests.exe`
   (or `ctest --test-dir build/release`). The signing and LFS cases need
   `ssh-keygen` and `git-lfs` (Git for Windows ships both) and skip without.
 - **UI (Lua, scripted)**: `tests/ui/*.lua` drive the real UI without
@@ -222,9 +323,15 @@ through the last two. The latest one is always at
   throwaway repository: they stage, commit, branch, and push. They also save
   settings, open tabs, and recent repositories to `%APPDATA%\Gitgud`; set
   `$env:APPDATA` to a scratch folder first to keep your own untouched.
+  On macOS run `tests/ui/make-testrepo.sh` and start
+  `build/release/bin/gitgud.app/Contents/MacOS/gitgud <repo>` with the same
+  variables and `HOME` set to a scratch folder. The Keychain isn't per
+  `HOME`: scripts that can reach a sign-in must stub `gitgud.setCredential`
+  (see `tests/ui/signin.lua`), and the engine's Keychain test uses its own
+  service name ("GitGud tests") and deletes what it adds.
 - **Perforce**: the `[p4][server]` engine cases and the `p4.lua` /
   `depot-p4.lua` UI scripts need `p4.exe` and `p4d.exe` from Perforce's
-  downloads. Point `GITGUD_P4` and `GITGUD_TEST_P4D` at them, or the server
+downloads. Point `GITGUD_P4` and `GITGUD_TEST_P4D` at them, or the server
   cases skip. For the UI scripts, `tests\ui\make-p4workspace.ps1 -Dir
   C:\temp\gg-p4` makes a throwaway server and workspace and prints the
   environment to launch `gitgud.exe C:\temp\gg-p4\ws` with. See
